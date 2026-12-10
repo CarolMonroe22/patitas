@@ -20,7 +20,7 @@ const paths = {
   leaf: '<path d="M20 3C9 2 3 6 4 14c1 8 15 9 16-11ZM4 21 16 9"/>',
   shield: '<path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/><path d="m8 12 3 3 5-6"/>'
 };
-const icon = (name, cls = '') => `<svg class="icon ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.paw}</svg>`;
+const icon = (name, cls = '') => `<svg class="icon ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.paw}</svg>`;
 const escape = (value) => String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
 const uid = () => globalThis.crypto?.randomUUID?.() || `pet-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 const tr = (key, params) => escape(t(key, params));
@@ -58,8 +58,10 @@ function persist(message) {
   render();
 }
 
-const petEmoji = pet => pet.species === 'cat' ? '🐈' : '🐕';
-const avatar = (pet, size = '') => `<span class="pet-avatar ${['purple', 'peach', 'green'].includes(pet.color) ? pet.color : 'purple'} ${size}" aria-hidden="true">${petEmoji(pet)}</span>`;
+const petPortrait = pet => `<svg class="pet-portrait" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${pet.species === 'cat'
+  ? '<path d="M7 14 6 6l8 5h4l8-5-1 8c2 3 2 7 0 10-2 3-5 4-9 4s-7-1-9-4c-2-3-2-7 0-10Z"/><path d="m8 19-5-1m5 5-5 1m21-5 5-1m-5 5 5 1M13 21l3 2 3-2m-3 2v3"/><circle cx="11.5" cy="17" r="1" fill="currentColor" stroke="none"/><circle cx="20.5" cy="17" r="1" fill="currentColor" stroke="none"/>'
+  : '<path d="M9 10c1-4 13-4 14 0l2 10c1 5-3 8-9 8s-10-3-9-8Z"/><path d="M9 10 6 9c-3 0-5 10-3 12 1 2 4 0 5-2m15-9 3-1c3 0 5 10 3 12-1 2-4 0-5-2M13 21l3 2 3-2m-3 2v3"/><circle cx="12" cy="16" r="1" fill="currentColor" stroke="none"/><circle cx="20" cy="16" r="1" fill="currentColor" stroke="none"/>'}</svg>`;
+const avatar = (pet, size = '') => `<span class="pet-avatar ${['purple', 'peach', 'green'].includes(pet.color) ? pet.color : 'purple'} ${size}" aria-hidden="true">${petPortrait(pet)}</span>`;
 const daysLabel = days => days.length === 7 ? t('everyDay') : dayOrder.filter(day => days.includes(day)).map(day => formatWeekday(day)).join(', ');
 const shortDate = date => formatDate(new Date(`${date}T12:00:00`), { day: 'numeric', month: 'short' });
 const minutesShort = count => tr('minutesShort', { count });

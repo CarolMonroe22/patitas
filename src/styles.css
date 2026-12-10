@@ -13,6 +13,7 @@
   --purple-avatar: #eae2fd;
   --peach-avatar: #fae9d8;
   --green-avatar: #e6f1e9;
+  --pet-ink: #655192;
   --success: #387451;
   --success-bg: #edf6ef;
   --danger: #af3c55;
@@ -96,11 +97,10 @@ h3 { font-size: 16px; line-height: 1.35; font-weight: 700; }
 .activity-time { grid-area: time; display: flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
 .activity-time strong { display: block; font-size: 13px; white-space: nowrap; }
 .activity-time span { display: block; color: var(--muted); font-size: 12px; line-height: 1.25; }
-.pet-avatar { display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 auto; border-radius: 50%; background: var(--purple-avatar); font-size: 25px; }
+.pet-avatar { display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 auto; border-radius: 50%; background: var(--lavender); color: var(--pet-ink); }
 .activity-row > .pet-avatar { grid-area: avatar; align-self: start; }
-.pet-avatar.purple { background: var(--purple-avatar); }
-.pet-avatar.peach { background: var(--peach-avatar); }
-.pet-avatar.green { background: var(--green-avatar); }
+.pet-portrait { display: block; width: 29px; height: 29px; }
+.pet-avatar.large .pet-portrait { width: 42px; height: 42px; }
 .pet-avatar.large { width: 62px; height: 62px; font-size: 37px; }
 .activity-info { grid-area: info; min-width: 0; }
 .activity-info h3, .routine-row strong, .pet-row strong { overflow-wrap: anywhere; }
