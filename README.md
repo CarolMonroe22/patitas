@@ -1,38 +1,36 @@
 # Patitas
 
-Una aplicación en español para organizar paseos de perros y gatos, sesiones de juego y recordatorios. Incluye perfiles de mascotas, rutinas por día de la semana, seguimiento diario e historial.
+Patitas helps organize walks, play sessions, and reminders for dogs and cats. It includes pet profiles, weekly routines, a daily plan, and activity history. The interface starts in Spanish and can switch to English; your language choice is saved in this browser. The animated welcome can be replayed, and it respects the device's reduced-motion setting.
 
-## Uso local
+## Run locally
 
-Requiere Node.js 22 o posterior. No necesita instalar dependencias.
+Requires Node.js 22 or later. The app has no runtime dependencies.
 
 ```sh
 npm run dev
 ```
 
-Abre `http://localhost:5173`. Los perfiles iniciales son ejemplos que puedes personalizar o eliminar. Los datos se guardan en el almacenamiento local de este navegador y dispositivo; no se sincronizan entre equipos. Borrar los datos del navegador también borra la información guardada.
+Open the local address printed by the server (normally `http://localhost:5173`). Example profiles can be personalized or removed. Pet and routine data stay in this browser and device; they do not sync between devices. Clearing browser data removes the saved information.
 
-## Recordatorios
+## Reminders
 
-Activa los avisos desde la sección Recordatorios y concede permiso en el navegador. La app comprueba las actividades mientras permanece abierta; los avisos dependen de los permisos y del funcionamiento del navegador. Una pestaña suspendida o cerrada no puede garantizar recordatorios.
+Browser reminders are checked while Patitas is open. They depend on browser permissions, and a suspended or closed tab cannot guarantee delivery. For reminders while Patitas is closed, download the `.ics` calendar and import it into your calendar app. The export includes weekly events and an alert ten minutes before each activity. If you later change a routine, update the imported calendar; importing again may create duplicates.
 
-Para recibir recordatorios sin mantener Patitas abierta, descarga el calendario `.ics` e impórtalo en tu aplicación de calendario. Incluye eventos semanales y una alarma diez minutos antes. Revisa las notificaciones y la zona horaria del calendario tras importar. La exportación es una copia: los cambios posteriores en Patitas requieren actualizar los eventos importados, y una nueva importación puede duplicarlos según tu calendario.
-
-Los paseos de gatos son opcionales. Puedes elegir actividades de juego en casa para adaptar la rutina a tu mascota.
-
-## Verificación y distribución
+## Verify and distribute
 
 ```sh
 npm test
 npm run build
 ```
 
-Las pruebas verifican fechas locales, días programados, completados reversibles, progreso semanal, persistencia, recuperación de datos corruptos y exportación de calendario. El comando de construcción prepara los archivos estáticos en `dist/`.
+The automated tests cover local dates, scheduled days, reversible completions, weekly progress, storage recovery, and calendar export. The build creates static files in `dist/`, which can be served over HTTPS. Patitas has no accounts, push notification server, Supabase connection, or remote data sync.
 
-La app usa JavaScript, HTML y CSS sin dependencias externas. Para publicarla, sirve el contenido de `dist/` mediante HTTPS. No incluye cuentas de usuario, un servidor de notificaciones push ni sincronización remota.
+## Optional browser smoke test
 
-## Prueba opcional en navegador
+With the local server running and Playwright available, run:
 
-Con el servidor local abierto y Playwright disponible en tu entorno de pruebas, ejecuta `node tests/browser-smoke.mjs`. Usa un perfil temporal aislado y verifica crear, editar, completar, deshacer, filtrar, eliminar y exportar, además de navegación a 1440 y 390 píxeles. Playwright es una herramienta opcional de desarrollo, no una dependencia de la aplicación.
+```sh
+node tests/browser-smoke.mjs
+```
 
-Si Playwright está instalado fuera del proyecto, define `PLAYWRIGHT_MODULE` con la ruta de su módulo. Para usar Chrome instalado en el sistema, define `CHROME_PATH` con la ruta de su ejecutable; si no se define, usa el Chromium de Playwright.
+The smoke test covers the core create/edit/complete/history/delete/export flow, Spanish and English, language persistence, authored text, reduced motion, and responsive layouts. It checks 320, 360, 390, 768, 900, and 1440 pixel widths. Playwright is an optional test tool, not an app dependency. Set `BASE_URL` if the server uses another address, `PLAYWRIGHT_MODULE` if Playwright is installed outside the project, and `CHROME_PATH` to use a system Chrome executable instead of Playwright's Chromium.

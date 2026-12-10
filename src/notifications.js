@@ -1,21 +1,23 @@
 import { getTodayActivities } from './model.js';
+import { routineTitle, t } from './i18n.js';
 
 export const REMINDER_STORAGE_KEY = 'patitas-reminders-v1';
 
-export async function requestNotifications() {
-  if (!('Notification' in globalThis)) return { enabled: false, message: 'Este navegador no admite avisos. Exporta tus rutinas al calendario para recibir recordatorios.' };
-  if (globalThis.isSecureContext === false) return { enabled: false, message: 'Los avisos necesitan una conexión segura. Puedes usar el calendario para recibir recordatorios.' };
+export async function requestNotifications(locale = 'es') {
+  const result = (enabled, key) => ({ enabled, message: t(key, {}, typeof locale === 'function' ? locale() : locale) });
+  if (!('Notification' in globalThis)) return result(false, 'notificationsUnsupported');
+  if (globalThis.isSecureContext === false) return result(false, 'notificationsInsecure');
   try {
     const permission = await globalThis.Notification.requestPermission();
-    if (permission === 'granted') return { enabled: true, message: 'Avisos activados. Mantén Patitas abierta para recibirlos, o exporta tus rutinas al calendario.' };
-    if (permission === 'denied') return { enabled: false, message: 'Los avisos están bloqueados. Puedes permitirlos en la configuración del navegador o usar el calendario.' };
-    return { enabled: false, message: 'Puedes activar los avisos cuando quieras. El calendario también puede recordártelo.' };
+    if (permission === 'granted') return result(true, 'notificationsGranted');
+    if (permission === 'denied') return result(false, 'notificationsDenied');
+    return result(false, 'notificationsDeferred');
   } catch {
-    return { enabled: false, message: 'No se pudieron activar los avisos. Exporta tus rutinas al calendario para recibir recordatorios.' };
+    return result(false, 'notificationsFailed');
   }
 }
 
-export function startReminderLoop({ getState, onReminder }) {
+export function startReminderLoop({ getState, onReminder, getLocale = () => 'es' }) {
   const startedAt = new Date();
   startedAt.setSeconds(0, 0);
   const seen = new Map();
@@ -46,10 +48,12 @@ export function startReminderLoop({ getState, onReminder }) {
       try { globalThis.localStorage?.setItem(REMINDER_STORAGE_KEY, JSON.stringify(Object.fromEntries(seen))); } catch { /* Memory is sufficient for the current session. */ }
       if (state.notificationEnabled && globalThis.Notification?.permission === 'granted') {
         try {
-          const notification = new globalThis.Notification(`¡Es el momento de ${activity.pet.name}!`, {
-            body: `${activity.title}. ${activity.duration} minutos para disfrutar juntos.`,
+          const locale = getLocale();
+          const notification = new globalThis.Notification(t('notificationTitle', { pet: activity.pet.name }, locale), {
+            body: t('notificationBody', { title: routineTitle(activity, locale), count: activity.duration }, locale),
             icon: '/favicon.svg',
             tag: key,
+            lang: locale,
           });
           notification.onclick = () => { globalThis.focus?.(); notification.close(); };
         } catch { /* The visible reminder is still delivered on unsupported devices. */ }

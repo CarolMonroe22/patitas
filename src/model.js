@@ -1,3 +1,5 @@
+import { routineTitle, t } from './i18n.js';
+
 export const STORAGE_KEY = 'patitas-v1';
 
 const WEEKDAYS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
@@ -18,27 +20,27 @@ export function createInitialState() {
   return {
     pets: [
       { id: 'luna', name: 'Luna', species: 'dog', breed: 'Golden retriever', color: 'purple' },
-      { id: 'milo', name: 'Milo', species: 'cat', breed: 'Gato doméstico', color: 'peach' },
+      { id: 'milo', name: 'Milo', species: 'cat', breed: t('seedMiloBreed', {}, 'es'), color: 'peach' },
       { id: 'coco', name: 'Coco', species: 'dog', breed: 'Beagle', color: 'green' },
     ],
     routines: [
-      { id: 'luna-morning', petId: 'luna', title: 'A explorar el barrio', kind: 'walk', time: '08:00', duration: 30, days: [...ALL_DAYS] },
-      { id: 'milo-play', petId: 'milo', title: 'Su ratito de juego', kind: 'play', time: '12:30', duration: 15, days: [...ALL_DAYS] },
-      { id: 'coco-afternoon', petId: 'coco', title: 'Una vuelta por el parque', kind: 'walk', time: '17:30', duration: 25, days: [...ALL_DAYS] },
-      { id: 'luna-evening', petId: 'luna', title: 'Paseo bajo las estrellas', kind: 'walk', time: '19:00', duration: 20, days: [...ALL_DAYS] },
+      { id: 'luna-morning', petId: 'luna', title: t('seedLunaMorning', {}, 'es'), kind: 'walk', time: '08:00', duration: 30, days: [...ALL_DAYS] },
+      { id: 'milo-play', petId: 'milo', title: t('seedMiloPlay', {}, 'es'), kind: 'play', time: '12:30', duration: 15, days: [...ALL_DAYS] },
+      { id: 'coco-afternoon', petId: 'coco', title: t('seedCocoAfternoon', {}, 'es'), kind: 'walk', time: '17:30', duration: 25, days: [...ALL_DAYS] },
+      { id: 'luna-evening', petId: 'luna', title: t('seedLunaEvening', {}, 'es'), kind: 'walk', time: '19:00', duration: 20, days: [...ALL_DAYS] },
     ],
     completions: [],
     notificationEnabled: false,
   };
 }
 
-export function validateRoutine(routine, state) {
-  if (!routine || !state?.pets?.some((pet) => pet.id === routine.petId)) return 'Elige una mascota para esta actividad.';
-  if (typeof routine.title !== 'string' || !routine.title.trim() || routine.title.length > 100) return 'Escribe un nombre de hasta 100 caracteres.';
-  if (!['walk', 'play'].includes(routine.kind)) return 'Elige paseo o juego.';
-  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(routine.time)) return 'Elige una hora válida.';
-  if (!Number.isInteger(routine.duration) || routine.duration < 1 || routine.duration > 240) return 'La duración debe ser de 1 a 240 minutos.';
-  if (!Array.isArray(routine.days) || !routine.days.length || routine.days.some((day) => !Number.isInteger(day) || day < 0 || day > 6)) return 'Elige al menos un día de la semana.';
+export function validateRoutine(routine, state, locale = 'es') {
+  if (!routine || !state?.pets?.some((pet) => pet.id === routine.petId)) return t('validationPet', {}, locale);
+  if (typeof routine.title !== 'string' || !routine.title.trim() || routine.title.length > 100) return t('validationName', {}, locale);
+  if (!['walk', 'play'].includes(routine.kind)) return t('validationKind', {}, locale);
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(routine.time)) return t('validationTime', {}, locale);
+  if (!Number.isInteger(routine.duration) || routine.duration < 1 || routine.duration > 240) return t('validationDuration', {}, locale);
+  if (!Array.isArray(routine.days) || !routine.days.length || routine.days.some((day) => !Number.isInteger(day) || day < 0 || day > 6)) return t('validationDays', {}, locale);
   return '';
 }
 
@@ -135,9 +137,9 @@ function foldLine(line) {
   return output;
 }
 
-export function createCalendar(state, now = new Date()) {
+export function createCalendar(state, now = new Date(), locale = 'es') {
   const weekdays = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Patitas//Paseos y juego//ES', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Patitas'];
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:${t('calendarProduct', {}, locale)}`, 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Patitas'];
   for (const routine of state.routines) {
     if (validateRoutine(routine, state)) continue;
     const pet = state.pets.find((entry) => entry.id === routine.petId);
@@ -147,8 +149,9 @@ export function createCalendar(state, now = new Date()) {
     while (!routine.days.includes(start.getDay())) start.setDate(start.getDate() + 1);
     const end = new Date(start.getTime() + routine.duration * 60000);
     const stamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-    const summary = escapeCalendar(`${routine.title} con ${pet.name}`);
-    lines.push('BEGIN:VEVENT', `UID:${encodeURIComponent(routine.id)}@patitas.local`, `DTSTAMP:${stamp}`, `DTSTART:${calendarDate(start)}`, `DTEND:${calendarDate(end)}`, `RRULE:FREQ=WEEKLY;BYDAY=${[...new Set(routine.days)].sort().map((day) => weekdays[day]).join(',')}`, `SUMMARY:${summary}`, `DESCRIPTION:${escapeCalendar(`${routine.kind === 'play' ? 'Juego' : 'Paseo'} de ${routine.duration} minutos con ${pet.name}. Programado en Patitas.`)}`, 'BEGIN:VALARM', 'TRIGGER:-PT10M', 'ACTION:DISPLAY', `DESCRIPTION:${summary}`, 'END:VALARM', 'END:VEVENT');
+    const summary = escapeCalendar(t('calendarSummary', { title: routineTitle(routine, locale), pet: pet.name }, locale));
+    const description = escapeCalendar(t(routine.kind === 'play' ? 'calendarPlay' : 'calendarWalk', { count: routine.duration, pet: pet.name }, locale));
+    lines.push('BEGIN:VEVENT', `UID:${encodeURIComponent(routine.id)}@patitas.local`, `DTSTAMP:${stamp}`, `DTSTART:${calendarDate(start)}`, `DTEND:${calendarDate(end)}`, `RRULE:FREQ=WEEKLY;BYDAY=${[...new Set(routine.days)].sort().map((day) => weekdays[day]).join(',')}`, `SUMMARY:${summary}`, `DESCRIPTION:${description}`, 'BEGIN:VALARM', 'TRIGGER:-PT10M', 'ACTION:DISPLAY', `DESCRIPTION:${summary}`, 'END:VALARM', 'END:VEVENT');
   }
   lines.push('END:VCALENDAR');
   return `${lines.map(foldLine).join('\r\n')}\r\n`;

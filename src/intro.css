@@ -1,0 +1,76 @@
+/* A short greeting, with the full app usable throughout. */
+:root {
+  --ease-welcome: cubic-bezier(.19, 1, .22, 1);
+  --ease-sway: cubic-bezier(.645, .045, .355, 1);
+}
+.intro-replay {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: .375rem;
+  min-height: 44px;
+  width: fit-content;
+  padding: .5rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: 600 .75rem var(--font);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.intro-replay:hover { color: var(--accent-hover); }
+.hero-art .pet-dog, .hero-art .pet-cat, .hero-art .scene-heart {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.hero-art .dog-tail { transform-origin: 213px 229px; }
+.hero-art .cat-tail { transform-origin: 379px 269px; }
+@media (prefers-reduced-motion: no-preference) {
+  .is-introducing .hero-copy > h2 {
+    animation: welcome-copy 650ms var(--ease-welcome) both;
+  }
+  .is-introducing .hero-copy > p,
+  .is-introducing .next-activity {
+    animation: welcome-copy 650ms 90ms var(--ease-welcome) both;
+  }
+  .is-introducing .pet-dog {
+    animation: dog-arrives 900ms 100ms var(--ease-welcome) both;
+  }
+  .is-introducing .pet-cat {
+    animation: cat-arrives 850ms 230ms var(--ease-welcome) both;
+  }
+  .is-introducing .dog-tail {
+    animation: tail-wag 220ms 650ms var(--ease-sway) 4;
+  }
+  .is-introducing .cat-tail {
+    animation: tail-sway 750ms 600ms var(--ease-sway) 1;
+  }
+  .is-introducing .scene-heart {
+    animation: heart-greeting 850ms 400ms var(--ease-welcome) both;
+  }
+  @keyframes welcome-copy {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes dog-arrives {
+    from { opacity: 0; transform: translateX(-20px) rotate(-3deg); }
+    to { opacity: 1; transform: translateX(0) rotate(0); }
+  }
+  @keyframes cat-arrives {
+    from { opacity: 0; transform: translateX(18px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes tail-wag { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(14deg); } }
+  @keyframes tail-sway { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-10deg); } }
+  @keyframes heart-greeting {
+    from { opacity: 0; transform: translateY(9px) scale(.9); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-introducing .hero-copy > h2,
+  .is-introducing .hero-copy > p,
+  .is-introducing .next-activity { animation: welcome-fade 160ms ease-out; }
+  .hero-art *, .is-introducing .hero-art * { animation: none; transform: none; }
+  @keyframes welcome-fade { from { opacity: .55; } to { opacity: 1; } }
+}
